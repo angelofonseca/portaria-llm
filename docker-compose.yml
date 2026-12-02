@@ -1,0 +1,30 @@
+# Assistente na VPS, ao lado do OnTime:
+#
+#   docker compose up -d --build
+#
+# Sem porta publicada: o OnTime (produção e staging) fala com ele pela rede
+# `ontime-assistente`, em http://assistente:3000, e o navegador só conhece o OnTime.
+# Suba este compose antes do OnTime: é ele que cria a rede.
+services:
+  assistente:
+    build: .
+    container_name: ontime_assistente
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      PORTA: 3000
+    volumes:
+      # Perguntas sem resposta (LGPD: fica só na VPS). Relatório:
+      #   docker compose exec assistente node scripts/lacunas.js
+      - logs:/app/logs
+    networks:
+      ontime-assistente:
+        aliases: [assistente]
+
+networks:
+  ontime-assistente:
+    name: ontime-assistente
+
+volumes:
+  logs:
