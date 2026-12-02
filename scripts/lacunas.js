@@ -13,12 +13,11 @@ const registros = linhas.flatMap((l) => {
   try { return [JSON.parse(l)]; } catch { return []; }
 });
 
-const semBase = registros.filter((r) => r.semBase !== false);
-
-console.log(`Perguntas sem resposta na base: ${semBase.length}\n`);
+// O log só recebe perguntas sem resposta (src/resposta.js chama registrar() só nesse caso).
+console.log(`Perguntas sem resposta na base: ${registros.length}\n`);
 
 const grupos = new Map();
-for (const r of semBase) {
+for (const r of registros) {
   const chave = normalizar(r.pergunta);
   const g = grupos.get(chave) ?? { pergunta: r.pergunta, vezes: 0, ultima: r.data };
   g.vezes++;

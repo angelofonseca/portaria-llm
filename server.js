@@ -72,7 +72,9 @@ function lerCorpo(req) {
   return new Promise((ok, falha) => {
     const grande = () => Object.assign(new Error("corpo acima do limite"), { code: "CORPO_GRANDE" });
     if (Number(req.headers["content-length"]) > LIMITE_CORPO) return falha(grande());
-    let corpo = "";
+    // Junta os pedaços como bytes e só converte no fim: um "ã" pode chegar
+    // dividido entre dois pedaços e se corromper se cada um virar texto sozinho.
+    const partes = [];
     let tamanho = 0;
     req.on("data", (parte) => {
       tamanho += parte.length;
@@ -81,9 +83,9 @@ function lerCorpo(req) {
         req.resume(); // descarta o resto sem guardar
         return falha(grande());
       }
-      corpo += parte;
+      partes.push(parte);
     });
-    req.on("end", () => ok(corpo));
+    req.on("end", () => ok(Buffer.concat(partes).toString("utf8")));
     req.on("error", falha);
   });
 }
