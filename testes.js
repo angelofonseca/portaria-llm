@@ -23,6 +23,10 @@ confere("marcador em negrito também é removido",
   !extrairSemBase("**[SEM_BASE]** Não encontrei.").texto.includes("SEM_BASE"));
 confere("resposta comum não é marcada como sem base",
   !extrairSemBase("Sim, pelo programa de tratamento (art. 82 da Portaria 671).").semBase);
+confere("\"não consta\" no meio de resposta certa não é sem base",
+  !extrairSemBase("Em Justificativas, aprove o atestado. A falta não consta como abonada até a aprovação.").semBase);
+confere("resposta que começa com \"Não encontrei\" é sem base, mesmo sem marcador",
+  extrairSemBase("**Não encontrei** essa informação na base. Procure o suporte do OnTime.").semBase);
 
 // A busca precisa trazer o trecho certo (e a lei citada por ele) sem estourar o limite.
 const busca = (pergunta, ...esperados) => {
@@ -107,4 +111,4 @@ for (const [i, caso] of casos.entries()) {
   const marca = r.semBase ? " [sem base]" : "";
   console.log(`${ok ? "OK  " : "FALHOU"} "${caso.pergunta}"${marca}\n     ${r.resposta.replace(/\s+/g, " ").slice(0, 300)}\n`);
 }
-console.log(`Sem LLM: ${17 - falhasLocais}/17 · Com a LLM: ${acertos}/${casos.length}`);
+console.log(`Sem LLM: ${19 - falhasLocais}/19 · Com a LLM: ${acertos}/${casos.length}`);

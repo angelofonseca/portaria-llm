@@ -36,7 +36,11 @@ ${trechos || "(nenhum trecho encontrado)"}`;
 const MODO_TESTE = process.env.MODO_TESTE === "1";
 
 const MARCADOR = /\*{0,2}\[SEM_BASE\]\*{0,2}\s*/g;
-const RESERVA = /não (encontrei|encontra|consta)/i;
+// Reserva para quando o modelo esquece o marcador: só vale no INÍCIO da resposta
+// (o prompt manda começar com "[SEM_BASE]" e dizer que não encontrou). No meio do
+// texto, "não consta" pode ser parte de uma resposta certa ("a falta não consta
+// como abonada até a aprovação") e geraria uma lacuna falsa.
+const RESERVA = /^\W*não encontrei/i;
 
 export function extrairSemBase(bruto) {
   const texto = bruto.replace(MARCADOR, "").trim();
