@@ -5,7 +5,7 @@ process.env.MODO_TESTE = "1";
 const { responder, extrairSemBase, montarSistema, historicoDe, totalSessoes, SESSAO_EXPIRA_MS } =
   await import("./src/resposta.js");
 const { normalizar } = await import("./src/registro.js");
-const { perguntaLegal } = await import("./src/busca.js");
+const { perguntaLegal, citacoes } = await import("./src/busca.js");
 
 // 1) Testes sem gastar tokens
 let falhasLocais = 0;
@@ -38,6 +38,10 @@ const sistemaProcedimento = montarSistema(procedimento).split("### BASE")[1];
 confere("procedimento não leva a lei nem o \"Por quê\"",
   !sistemaProcedimento.includes("FAQ MTE nº 56") && !sistemaProcedimento.includes("**Por quê:**"));
 confere("pergunta legal traz o FAQ nº 55", busca("Posso lançar hora extra pelo sistema?", "FAQ MTE nº 55"));
+confere("citação da CLT não puxa o artigo da Portaria",
+  citacoes("(CLT, art. 74, § 4º; FAQ MTE nº 24 e 25)").join() === "faq24,faq25");
+confere("citação no plural puxa os dois artigos",
+  citacoes("(arts. 79 e 80; FAQ MTE nº 40)").join() === "faq40,art79,art80");
 confere("busca: 12x36 traz Escala de folga", busca("Como cadastro uma escala 12x36?", "[OnTime] Escala de folga"));
 confere("busca: fiscal traz o roteiro e o art. 85",
   busca("O auditor-fiscal pediu os arquivos", "Roteiro: o auditor-fiscal", "### Art. 85"));
@@ -103,4 +107,4 @@ for (const [i, caso] of casos.entries()) {
   const marca = r.semBase ? " [sem base]" : "";
   console.log(`${ok ? "OK  " : "FALHOU"} "${caso.pergunta}"${marca}\n     ${r.resposta.replace(/\s+/g, " ").slice(0, 300)}\n`);
 }
-console.log(`Sem LLM: ${15 - falhasLocais}/15 · Com a LLM: ${acertos}/${casos.length}`);
+console.log(`Sem LLM: ${17 - falhasLocais}/17 · Com a LLM: ${acertos}/${casos.length}`);

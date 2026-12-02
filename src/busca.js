@@ -67,14 +67,22 @@ function chaveLegal(titulo) {
   return art ? `art${art[1]}` : null;
 }
 
-// Citações dentro de uma seção: "FAQ MTE nº 56", "FAQ MTE nº 24 e 25", "art. 82".
-function citacoes(texto) {
+// Citações dentro de uma seção: "FAQ MTE nº 56", "FAQ MTE nº 24 e 25", "art. 82", "arts. 79 e 80".
+export function citacoes(texto) {
   const chaves = [];
   for (const m of texto.matchAll(/FAQ MTE nº ([\d e,]+)/g)) {
     for (const n of m[1].match(/\d+/g)) chaves.push(`faq${n}`);
   }
-  // Só artigos da Portaria: os da CLT e do Decreto não têm seção própria com chave.
-  for (const m of texto.matchAll(/\bart\. (\d+)(?![^()]*(CLT|Decreto))/gi)) chaves.push(`art${m[1]}`);
+  // Só artigos da Portaria: os da CLT, do Decreto e de outras leis não têm seção com
+  // chave. A citação vale no próprio trecho, entre "(", ";" ou quebra de linha:
+  // em "(CLT, art. 74, § 4º)" o 74 é da CLT; em "(art. 74, I; Decreto 10.854, art. 31)" o 74 é da Portaria.
+  for (const m of texto.matchAll(/\barts?\. (\d+(?:\s*(?:,|e|a)\s*\d+)*)/gi)) {
+    const inicio = Math.max(...["(", ";", "\n"].map((d) => texto.lastIndexOf(d, m.index)));
+    const fins = [";", ")", "\n"].map((d) => texto.indexOf(d, m.index)).filter((i) => i >= 0);
+    const trecho = texto.slice(inicio + 1, fins.length ? Math.min(...fins) : texto.length);
+    if (/\bCLT\b|Decreto|\bLei\b/.test(trecho)) continue;
+    for (const n of m[1].match(/\d+/g)) chaves.push(`art${n}`);
+  }
   return chaves;
 }
 
