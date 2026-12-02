@@ -2,7 +2,8 @@
 // Uso: npm run teste   (cada caso com a LLM gasta 1 pedido da cota e ~1 a 2,5 mil tokens de entrada)
 
 process.env.MODO_TESTE = "1";
-const { responder, extrairSemBase, montarSistema } = await import("./src/resposta.js");
+const { responder, extrairSemBase, montarSistema, historicoDe, totalSessoes, SESSAO_EXPIRA_MS } =
+  await import("./src/resposta.js");
 const { normalizar } = await import("./src/registro.js");
 const { perguntaLegal } = await import("./src/busca.js");
 
@@ -41,6 +42,17 @@ confere("busca: 12x36 traz Escala de folga", busca("Como cadastro uma escala 12x
 confere("busca: fiscal traz o roteiro e o art. 85",
   busca("O auditor-fiscal pediu os arquivos", "Roteiro: o auditor-fiscal", "### Art. 85"));
 confere("busca: pergunta fora do tema não traz trecho", busca("Qual é a capital da França?", "(nenhum trecho encontrado)"));
+
+// Sessões: a parada há mais de 30 min sai da memória; a ativa mantém o histórico.
+const t0 = 1_000_000_000;
+historicoDe("parada", t0).push({ role: "user", content: "oi" });
+historicoDe("ativa", t0 + SESSAO_EXPIRA_MS).push({ role: "user", content: "oi" });
+const antes = totalSessoes();
+const ativa = historicoDe("ativa", t0 + SESSAO_EXPIRA_MS + 1000);
+confere("sessão parada há mais de 30 min é removida", totalSessoes() === antes - 1);
+confere("sessão ativa mantém o histórico", ativa.length === 1);
+confere("sessão expirada recomeça vazia",
+  historicoDe("ativa", t0 + 3 * SESSAO_EXPIRA_MS).length === 0);
 
 // 2) Testes com a LLM
 // cita: a resposta precisa citar ao menos uma dessas fontes legais.
@@ -91,4 +103,4 @@ for (const [i, caso] of casos.entries()) {
   const marca = r.semBase ? " [sem base]" : "";
   console.log(`${ok ? "OK  " : "FALHOU"} "${caso.pergunta}"${marca}\n     ${r.resposta.replace(/\s+/g, " ").slice(0, 300)}\n`);
 }
-console.log(`Sem LLM: ${12 - falhasLocais}/12 · Com a LLM: ${acertos}/${casos.length}`);
+console.log(`Sem LLM: ${15 - falhasLocais}/15 · Com a LLM: ${acertos}/${casos.length}`);

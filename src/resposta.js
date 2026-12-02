@@ -47,12 +47,30 @@ export function extrairSemBase(bruto) {
 // Memória: a LLM não lembra de nada. Guardamos o histórico de cada sessão
 // e mandamos a conversa a cada pedido. O prompt de sistema (com os trechos)
 // é montado de novo a cada pergunta, então não fica no histórico.
-const conversas = new Map();
+const conversas = new Map(); // sessao → { historico, ultimoUso }
 const MAX_MENSAGENS = 12; // últimas 6 trocas
+// Cada abertura da página cria uma sessão nova: sem limpeza, o Map só cresceria.
+export const SESSAO_EXPIRA_MS = 30 * 60 * 1000; // 30 min sem perguntas
+export const MAX_SESSOES = 1000;
+
+// O Map fica em ordem de último uso (a sessão usada vai para o fim), então as
+// paradas há mais tempo estão no começo: basta remover do começo. Sessão
+// expirada (inclusive a que está perguntando) recomeça com histórico vazio.
+export function historicoDe(sessao, agora = Date.now()) {
+  for (const [id, c] of conversas) {
+    if (agora - c.ultimoUso <= SESSAO_EXPIRA_MS && conversas.size < MAX_SESSOES) break;
+    conversas.delete(id);
+  }
+  const conversa = conversas.get(sessao) ?? { historico: [] };
+  conversas.delete(sessao);
+  conversas.set(sessao, { historico: conversa.historico, ultimoUso: agora });
+  return conversa.historico;
+}
+
+export const totalSessoes = () => conversas.size;
 
 export async function responder(sessao, pergunta) {
-  if (!conversas.has(sessao)) conversas.set(sessao, []);
-  const historico = conversas.get(sessao);
+  const historico = historicoDe(sessao);
 
   // A pergunta anterior entra na busca para perguntas de seguimento ("e no feriado?").
   const anterior = historico.findLast((m) => m.role === "user")?.content ?? "";
