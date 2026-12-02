@@ -1,11 +1,12 @@
 {
   "name": "suporte-ia",
   "version": "1.0.0",
-  "description": "Aula 2 de LLM (FIA): triagem e atendimento de chamados do laboratório com uma LLM via OpenRouter",
+  "description": "Assistente de RH sobre registro eletrônico de ponto (REP-P) com base na Portaria MTP 671/2021, via OpenRouter",
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env server.js",
-    "teste": "node --env-file=.env testes.js"
+    "teste": "node --env-file=.env testes.js",
+    "lacunas": "node scripts/lacunas.js"
   },
   "engines": {
     "node": ">=20.6"

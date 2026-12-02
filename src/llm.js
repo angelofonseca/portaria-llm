@@ -6,7 +6,7 @@ const CHAVE = process.env.OPENROUTER_API_KEY ?? "";
 export async function chamarLLM(mensagens, { temperatura = 0.7, maxTokens = 400 } = {}) {
   const r = await fetch(URL, {
     method: "POST",
-    signal: AbortSignal.timeout(60_000), // sem resposta em 60 s, desiste
+    signal: AbortSignal.timeout(60_000),
     headers: {
       "Authorization": `Bearer ${CHAVE}`,
       "Content-Type": "application/json",

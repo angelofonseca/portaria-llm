@@ -123,11 +123,34 @@ curl -X POST http://localhost:3000/api/pergunta \
   -d '{"sessao":"usuario-123","pergunta":"O funcionário esqueceu de bater o ponto. O que fazer?"}'
 ```
 
-Resposta: `{ "resposta": "..." }`. Erros: `400 { "erro": "..." }` (entrada inválida) ou `502 { "erro": "..." }` (falha na LLM).
+Resposta: `{ "resposta": "...", "semBase": false }`. Erros: `400 { "erro": "..." }` (entrada inválida) ou `502 { "erro": "..." }` (falha na LLM).
 
 - `sessao`: um id por usuário/conversa. O servidor guarda as últimas 6 trocas em memória (perde ao reiniciar).
 - `pergunta`: até 1000 caracteres.
+- `semBase`: `true` quando a base não tinha a resposta. O sistema de ponto pode usar isso para oferecer "falar com o jurídico".
 - CORS: defina `CORS_ORIGEM` no `.env` com o endereço do sistema de ponto.
+
+## Lacunas da base (`npm run lacunas`)
+
+Só as perguntas que a base **não** soube responder são registradas, em `logs/perguntas.jsonl` (data e pergunta). As respondidas não são gravadas. Para ver o que falta na base:
+
+```bash
+npm run lacunas
+```
+
+```
+Perguntas sem resposta na base: 6
+
+Lacunas (o que acrescentar aos .md de dados/rep-p/):
+    4x  2026-12-10  Como calcular o adicional noturno no espelho?
+    2x  2026-12-09  O banco de horas precisa de acordo escrito?
+```
+
+Use a lista para decidir o que acrescentar aos `.md` (por exemplo, um item do FAQ ou um artigo da CLT). Para detectar essas perguntas, o modelo começa a resposta com o marcador `[SEM_BASE]` (regra 4 de `00-instrucoes.md`), que o código remove antes de devolvê-la.
+
+> **LGPD:** as perguntas do RH podem conter nomes de funcionários. Por isso só as perguntas sem resposta são gravadas e o id da sessão não é guardado. Mesmo assim, a pasta `logs/` não deve ser versionada nem compartilhada (já está no `.gitignore`). Apague-a depois de atualizar a base.
+
+`npm run teste` não grava no log (`MODO_TESTE`), para as perguntas de teste não aparecerem no relatório.
 
 ## Estrutura
 
@@ -135,9 +158,11 @@ Resposta: `{ "resposta": "..." }`. Erros: `400 { "erro": "..." }` (entrada invá
 server.js          rotas HTTP: GET / e POST /api/pergunta
 src/llm.js         chamarLLM(): fetch para a API + log de tokens
 src/resposta.js    responder(): base em dados/rep-p/ + memória por sessão
+src/registro.js    log das perguntas sem resposta (logs/perguntas.jsonl)
+scripts/lacunas.js relatório do que falta na base (npm run lacunas)
 dados/rep-p/       base de conhecimento (.md)
 public/index.html  interface do chat
-testes.js          perguntas de teste com a fonte esperada
+testes.js          testes sem LLM + perguntas com a fonte esperada
 ```
 
 > Este assistente não substitui orientação jurídica.

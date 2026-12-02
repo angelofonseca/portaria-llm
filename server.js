@@ -5,7 +5,7 @@ import { responder } from "./src/resposta.js";
 
 const PORTA = process.env.PORTA ?? 3000;
 const LIMITE_TEXTO = 1000; // caracteres: texto grande = muitos tokens
-const CORS_ORIGEM = process.env.CORS_ORIGEM ?? "*"; // quem pode chamar a API pelo navegador
+const CORS_ORIGEM = process.env.CORS_ORIGEM ?? "*";
 
 if (!process.env.OPENROUTER_API_KEY && !process.env.LLM_URL?.includes("localhost")) {
   console.warn("Aviso: OPENROUTER_API_KEY não definida. Copie .env.example para .env.");
@@ -42,8 +42,8 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     try {
-      const resposta = await responder(sessao, pergunta.trim());
-      return enviarJSON(res, 200, { resposta });
+      const { resposta, semBase } = await responder(sessao, pergunta.trim());
+      return enviarJSON(res, 200, { resposta, semBase });
     } catch (erro) {
       console.error(erro.message);
       return enviarJSON(res, 502, { erro: "Não consegui falar com a LLM agora. Tente de novo." });
