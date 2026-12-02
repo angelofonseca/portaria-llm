@@ -6,7 +6,7 @@ Projeto derivado da Aula 2 de LLM (FIA). Sem dependências: só Node.
 
 ## Como funciona
 
-A base tem ~12 mil tokens, mas **não vai inteira** para a LLM. A cada pergunta, `src/busca.js` escolhe as seções (`### ...`) mais ligadas a ela e manda só esses trechos: cerca de 1 a 2,5 mil tokens de prompt de sistema, contra ~13 mil quando a base ia inteira.
+A base tem ~9 mil tokens, mas **não vai inteira** para a LLM. A cada pergunta, `src/busca.js` escolhe as seções (`### ...`) mais ligadas a ela e manda só esses trechos: cerca de 1 a 2,5 mil tokens de prompt de sistema, contra ~13 mil quando a base ia inteira.
 
 ```
 pergunta ──► src/busca.js (seções relevantes) ──► src/resposta.js (instruções + trechos + histórico) ──► src/llm.js ──► resposta
@@ -79,8 +79,8 @@ Os arquivos são lidos em ordem alfabética: primeiro o uso do OnTime, depois a 
 | `40-calculos.md` | Como o OnTime apura: pares, tolerância, hora noturna, extras, faltas, banco de horas | idem |
 | `50-relatorios-fiscalizacao.md` | Espelho, consolidado, AFD, AEJ, Atestado, comprovante, Auditoria e roteiro de fiscalização | idem |
 | `60-situacoes-frequentes.md` | 24 situações: o que fazer no OnTime + por quê | idem + lei |
-| `90-lei-portaria-671.md` | Portaria 671, Cap. V, Seção IV: texto literal, só os artigos úteis ao RH com REP-P | [Portaria compilada em 21/07/2026](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/WORDPortarian671de8denovembrode2021compilada21.07.2026.pdf) |
-| `91-lei-faq-mte.md` | 14 itens do FAQ oficial, em texto literal | [Perguntas e Respostas – MTE](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/fiscalizacao-do-trabalho/Perguntas%20e%20Respostas%20REP) |
+| `90-lei-portaria-671.md` | Portaria 671, Cap. V, Seção IV: **resumo fiel** dos artigos úteis ao RH com REP-P (frases-chave literais entre aspas) | [Portaria compilada em 21/07/2026](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/WORDPortarian671de8denovembrode2021compilada21.07.2026.pdf) |
+| `91-lei-faq-mte.md` | 13 itens do FAQ oficial em **resumo fiel**, com a numeração original | [Perguntas e Respostas – MTE](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/fiscalizacao-do-trabalho/Perguntas%20e%20Respostas%20REP) |
 | `92-lei-decreto-clt.md` | Decreto 10.854/2021 arts. 31–32 e CLT art. 74, em **resumo** (com trechos literais entre aspas) | [Decreto](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/decreto/d10854.htm) · [CLT](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm) |
 
 **Quando o OnTime mudar** (tela nova, botão renomeado), atualize o arquivo `10`–`60` correspondente: os nomes de telas e botões na base precisam ser os mesmos da interface.

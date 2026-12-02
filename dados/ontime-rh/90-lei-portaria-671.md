@@ -1,83 +1,46 @@
 # Portaria MTP nº 671/2021 — Capítulo V, Seção IV (controle de jornada)
 
 > Fonte: Portaria MTP nº 671, de 8 de novembro de 2021, texto compilado em 21/07/2026 — https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/WORDPortarian671de8denovembrode2021compilada21.07.2026.pdf · obtido em 02/12/2026
-> Texto literal, somente na redação vigente. Omitidos por não se aplicarem ao REP-P: art. 75, incisos I e II (REP-C e REP-A); art. 76, art. 81 § 1º, art. 87, art. 89 § 5º, art. 90, art. 92, art. 92-A (REP-C); art. 77, art. 97 parágrafo único, art. 97-A (REP-A); arts. 93 a 95 (registro manual e mecânico); art. 96 (REP-C antigos); art. 99 (importador).
-> Seleção para o RH: também foram omitidos os artigos de definição, certificação e transição (arts. 72, 73, 75, 78, 86, 88, 91 e 97). Este arquivo é a camada legal de APOIO: o passo a passo no sistema está nos arquivos do OnTime.
-
-## Seção IV — Da anotação da hora de entrada e de saída em registro manual, mecânico ou eletrônico
+> ATENÇÃO: RESUMO FIEL dos artigos úteis ao RH com REP-P, não o texto literal (os trechos entre aspas são literais). Para citar a redação exata, consulte o link acima.
 
 ### Art. 74
-O sistema de registro eletrônico de ponto deve registrar fielmente as marcações efetuadas, não sendo permitida qualquer ação que desvirtue os fins legais a que se destina, tais como: (Redação dada pela Portaria MTP nº 1.486, de 3 de junho de 2022)
-- I - restrições de horário à marcação do ponto;
-- II - marcação automática do ponto, utilizando-se horários predeterminados ou o horário contratual, não se confundindo com o registro por exceção previsto no art. 74, § 4º, do Decreto-Lei nº 5.452, de 1943 - CLT;
-- III - exigência, por parte do sistema, de autorização prévia para marcação de sobrejornada; e
-- IV - existência de qualquer dispositivo que permita a alteração dos dados registrados pelo empregado.
+O sistema de ponto deve registrar fielmente as marcações. É proibido:
+- I - restringir o horário de marcação do ponto;
+- II - marcar o ponto automaticamente pelo horário predeterminado ou contratual (isso não se confunde com o ponto por exceção da CLT, art. 74, § 4º);
+- III - exigir, pelo sistema, autorização prévia para marcar hora extra;
+- IV - ter "qualquer dispositivo que permita a alteração dos dados registrados pelo empregado".
 
 ### Art. 79
-O REP-C e o REP-P, definidos no art. 76 e no art. 78, devem emitir ou disponibilizar acesso ao comprovante de registro de ponto do trabalhador, que tem como objetivo comprovar o registro de marcação realizada pelo empregado, contendo no mínimo as seguintes informações:
-- I - cabeçalho contendo o título "Comprovante de Registro de Ponto do Trabalhador";
-- II - Número Sequencial de Registro - NSR;
-- III - identificação do empregador contendo nome, CNPJ/CPF e CEI/CAEPF/CNO, caso exista;
-- IV - local da prestação do serviço ou endereço do estabelecimento ao qual o empregado esteja vinculado, quando exercer atividade externa ou em instalações de terceiros;
-- V - identificação do trabalhador contendo nome e CPF;
-- VI - data e horário do respectivo registro;
-- VII - modelo e número de fabricação, no caso de REP-C, ou número de registro no Instituto Nacional da Propriedade Industrial, no caso de REP-P;
-- VIII - código hash (SHA-256) da marcação, exclusivamente para o REP-P; e
-- IX - assinatura eletrônica contemplando todos os dados descritos nos incisos I a VIII, no caso de comprovante impresso.
+O REP-P deve emitir ou dar acesso ao comprovante de cada marcação, com no mínimo: título "Comprovante de Registro de Ponto do Trabalhador", NSR, identificação do empregador (nome, CNPJ/CPF, CEI/CAEPF/CNO), local da prestação do serviço quando o trabalho é externo ou em terceiros, nome e CPF do trabalhador, data e hora da marcação, número de registro do programa no INPI e o código hash (SHA-256) da marcação.
 
 ### Art. 80
-O comprovante de registro de ponto do trabalhador pode ter o formato impresso ou de arquivo eletrônico.
-
-Parágrafo único. Caso o comprovante de registro de ponto do trabalhador tenha o formato eletrônico:
-- I - o arquivo deve ter o formato Portable Document Format - PDF e ser assinado eletronicamente conforme art. 87 e art. 88;
-- II - ao trabalhador deve ser disponibilizado, por meio de sistema eletrônico, acesso ao comprovante após cada marcação, independentemente de prévia solicitação e autorização; e
-- III - o empregador deve possibilitar a extração, pelo empregado, dos comprovantes de registro de ponto das marcações realizadas, no mínimo, nas últimas quarenta e oito horas.
+O comprovante pode ser impresso ou eletrônico. Se for eletrônico: deve ser PDF assinado eletronicamente; o trabalhador deve ter acesso a ele "após cada marcação, independentemente de prévia solicitação e autorização"; e deve conseguir extrair os comprovantes das marcações das últimas 48 horas, no mínimo.
 
 ### Art. 81
-Todos os tipos de sistema de registro eletrônico de ponto devem gerar o Arquivo Fonte de Dados, conforme especificações disponíveis no portal gov.br. (Redação dada pela Portaria MTP nº 1.486, de 3 de junho de 2022)
-
-§ 2º No caso de REP-A e REP-P, o Arquivo Fonte de Dados deve ser prontamente gerado e entregue, quando solicitado pelo Auditor-Fiscal do Trabalho.
+Todo sistema de ponto eletrônico deve gerar o Arquivo Fonte de Dados (AFD). § 2º: no REP-P, o AFD deve ser "prontamente gerado e entregue" quando o Auditor-Fiscal do Trabalho pedir.
 
 ### Art. 82
-O programa de tratamento de registro de ponto é o conjunto de rotinas informatizadas que tem por função tratar os dados relativos à marcação dos horários de entrada e saída contidas no Arquivo Fonte de Dados, gerando o relatório Espelho de Ponto Eletrônico e o Arquivo Eletrônico de Jornada.
-
-Parágrafo único. A função de tratamento dos dados se limitará a acrescentar informações para complementar eventuais omissões no registro de ponto, inclusive ausências e movimentações do banco de horas, ou indicar marcações indevidas.
+O programa de tratamento de ponto trata as marcações do AFD e gera o Espelho de Ponto e o Arquivo Eletrônico de Jornada (AEJ).
+Parágrafo único (literal): "A função de tratamento dos dados se limitará a acrescentar informações para complementar eventuais omissões no registro de ponto, inclusive ausências e movimentações do banco de horas, ou indicar marcações indevidas."
 
 ### Art. 83
-O programa de tratamento de registro de ponto, independentemente do sistema de registro eletrônico de ponto utilizado, deve gerar: (Redação dada pela Portaria MTP nº 1.486, de 3 de junho de 2022)
-- I - o Arquivo Eletrônico de Jornada, conforme especificações disponíveis no portal gov.br; e
-- II - o relatório Espelho de Ponto Eletrônico, conforme art. 84.
+O programa de tratamento deve gerar o AEJ e o relatório Espelho de Ponto Eletrônico.
 
 ### Art. 84
-O relatório Espelho de Ponto Eletrônico gerado pelo programa de tratamento de registro de ponto deve conter, no mínimo, as seguintes informações:
-- I - identificação do empregador contendo nome, CNPJ/CPF e CEI/CAEPF/CNO, caso exista;
-- II - identificação do trabalhador contendo nome, CPF, data de admissão e cargo/função;
-- III - data de emissão e período do relatório Espelho de Ponto Eletrônico;
-- IV - horário e jornada contratual do empregado;
-- V - marcações efetuadas no REP e marcações tratadas (incluídas, desconsideradas e pré-assinaladas) no Programa de Tratamento de Registro de Ponto; e
-- VI - duração das jornadas realizadas (considerando o horário noturno reduzido, se for o caso).
-
-Parágrafo único. O trabalhador deverá ter acesso às informações constantes do relatório Espelho de Ponto Eletrônico por meio de sistema informatizado, mensalmente de forma eletrônica ou impressa ou em prazo inferior, a critério da empresa.
+O Espelho de Ponto deve conter, no mínimo: identificação do empregador; do trabalhador (nome, CPF, data de admissão, cargo/função); data de emissão e período; horário e jornada contratual; as marcações feitas no REP e as tratadas (incluídas, desconsideradas e pré-assinaladas); e a duração das jornadas, com hora noturna reduzida quando houver.
+Parágrafo único: o trabalhador deve ter acesso ao espelho por sistema informatizado, no mínimo mensalmente, de forma eletrônica ou impressa (ou em prazo menor, a critério da empresa).
 
 ### Art. 85
-O empregador deverá disponibilizar os arquivos eletrônicos gerados e relatórios emitidos pelo programa de tratamento de registro de ponto ao Auditor-Fiscal do Trabalho, quando solicitados, no prazo mínimo de dois dias, a critério deste.
+Os arquivos e relatórios do programa de tratamento devem ser entregues ao Auditor-Fiscal do Trabalho, quando pedidos, "no prazo mínimo de dois dias, a critério deste".
 
 ### Art. 89
-Os fabricantes ou desenvolvedores de sistema de registro de ponto e de programa de tratamento de registro de ponto deverão fornecer à empresa usuária do seu equipamento ou programa o documento denominado Atestado Técnico e Termo de Responsabilidade, assinado pelo responsável técnico pelo equipamento ou programa e pelo responsável legal da empresa fabricante ou desenvolvedora, afirmando expressamente que seu equipamento ou programa atende às determinações desta Seção.
-
-§ 1º O Atestado Técnico e Termo de Responsabilidade deve ser emitido conforme modelo e especificações disponíveis no portal gov.br. (Redação dada pela Portaria MTP nº 1.486, de 3 de junho de 2022)
-
-§ 2º O Atestado Técnico e Termo de Responsabilidade deve ser emitido na forma de documento eletrônico, nos termos do art. 10 da Medida Provisória nº 2.200-2, de 2001, e possuir assinatura eletrônica qualificada, nos termos do inciso III do art. 4º da Lei nº 14.063, de 2020, pertencente exclusivamente à pessoa física.
-
-§ 3º O arquivo eletrônico que contém o Atestado Técnico e Termo de Responsabilidade deve ter o formato Portable Document Format - PDF, com assinatura no padrão PAdES (PDF Advanced Electronic Signature), e o empregador deverá mantê-lo para apresentação à Inspeção do Trabalho. (Redação dada pela Portaria MTP nº 1.486, de 3 de junho de 2022)
-
-§ 4º O empregador somente poderá utilizar o sistema de registro de ponto e de programa de tratamento de registro de ponto se possuir o Atestado Técnico e Termo de Responsabilidade emitido pelos fabricantes ou desenvolvedores dos equipamentos ou programas.
+O fabricante ou desenvolvedor deve fornecer à empresa o Atestado Técnico e Termo de Responsabilidade, assinado pelo responsável técnico e pelo responsável legal dele, afirmando que o sistema cumpre a Portaria. O atestado segue o modelo do gov.br, é eletrônico, com assinatura eletrônica qualificada de pessoa física, em PDF com assinatura PAdES (§§ 1º a 3º). § 3º: o empregador deve guardá-lo para apresentar à fiscalização. § 4º: a empresa "somente poderá utilizar" o sistema se tiver o atestado.
 
 ### Art. 98
-Comprovada a adulteração de horários marcados pelo trabalhador ou a existência de dispositivos, programas ou sub-rotinas que permitam a adulteração dos reais dados do controle de jornada ou parametrizações e bloqueios na marcação, o Auditor-Fiscal do Trabalho deverá apreender documentos e equipamentos, copiar programas e dados que julgar necessários para comprovação do ilícito.
+Se for comprovada adulteração de horários, ou a existência de programas que permitam adulterar os dados ou bloquear a marcação, o Auditor-Fiscal deve apreender documentos e equipamentos e copiar os programas e dados necessários para provar o ilícito.
 
 ### Art. 100
-O empregador deve fornecer os dados constantes em sistemas eletrônicos admitidos pela legislação que possibilitem a aferição da jornada de trabalho dos empregados, a exemplo dos sistemas de rastreamento via satélite, quando solicitados pelo Auditor-Fiscal do Trabalho.
+Quando o Auditor-Fiscal pedir, o empregador deve fornecer os dados de sistemas eletrônicos que permitam aferir a jornada (por exemplo, rastreamento via satélite).
 
 ### Art. 101
-O empregador e as empresas envolvidas no tratamento dos dados devem observar as disposições da Lei nº 13.709, de 14 agosto de 2018 - Lei Geral de Proteção de Dados Pessoais.
+O empregador e as empresas que tratam os dados de ponto devem cumprir a LGPD (Lei nº 13.709/2018).
