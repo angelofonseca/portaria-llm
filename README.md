@@ -1,102 +1,85 @@
-# Assistente REP-P · Portaria MTP 671/2021
+# Assistente de RH do OnTime · REP-P / Portaria 671
 
-Chatbot para a equipe de **RH / departamento pessoal** que usa um sistema de ponto do tipo **REP-P**. Ele tira dúvidas de conformidade (marcação esquecida, horas extras, comprovante, espelho de ponto, AEJ, fiscalização) usando **somente** a base em `dados/rep-p/` e cita a fonte de cada resposta.
+Chatbot para a equipe de **RH / departamento pessoal** que usa o **[OnTime](https://github.com/giangarima/GestaoPontoDigital)**, sistema de ponto do tipo **REP-P**. Ele explica **como fazer no sistema** (tratar dia em aberto, ajustar ou anular batida, escala, feriados, banco de horas, relatórios) e, quando ajuda, **por que** a lei exige assim. Usa **somente** a base em `dados/ontime-rh/` e cita a fonte: a tela do OnTime ou o artigo/FAQ.
 
 Projeto derivado da Aula 2 de LLM (FIA). Sem dependências: só Node.
 
 ## Como funciona
 
-A base inteira (~10 mil tokens; 9.780 medidos com o Nemotron) vai no prompt de sistema a cada pergunta. Não há busca: é o mesmo padrão "base no contexto" da aula, só que com arquivos oficiais.
+A base inteira (~13 mil tokens pela estimativa do log `[base]`) vai no prompt de sistema a cada pergunta. Não há busca: é o mesmo padrão "base no contexto" da aula, com o manual do OnTime e os textos oficiais.
 
 ```
 pergunta ──► src/resposta.js (instruções + base + histórico da sessão) ──► src/llm.js ──► resposta
 ```
 
-- `src/resposta.js` lê todos os `.md` de `dados/rep-p/` em ordem alfabética e mostra no terminal o tamanho estimado da base.
+- `src/resposta.js` lê todos os `.md` de `dados/ontime-rh/` em ordem alfabética e mostra no terminal o tamanho estimado da base.
 - `src/llm.js` mostra no terminal os tokens **reais** de cada chamada.
 
 ## Casos de uso
 
-Situações do dia a dia do RH em que o assistente ajuda. As respostas resumidas abaixo vêm da própria base e o assistente cita a fonte.
-
-### Tratamento do ponto
+Formato da base: **situação → o que fazer no OnTime → por quê**. A lista completa (24 situações) está em `dados/ontime-rh/60-situacoes-frequentes.md`. Exemplos:
 
 **1. Funcionário esqueceu de bater o ponto**
-> "O João esqueceu de registrar a saída ontem. Posso lançar a marcação?"
+> "O João esqueceu de registrar a saída ontem. Como eu lanço?"
 
-Sim, pelo programa de tratamento, como complemento de omissão. A marcação original nunca é alterada. A jornada precisa fechar em pares (entrada/saída): marcações ímpares no AEJ são passíveis de autuação. *Fontes: art. 82, parágrafo único; FAQ MTE nº 56.*
+Dias em aberto → **Tratar** → **+** no dia → tipo, horário real e motivo. A marcação original nunca é alterada e a jornada precisa fechar em pares. *Fontes: OnTime › Dias em aberto / Ajustes; art. 82, parágrafo único; FAQ MTE nº 56.*
 
-**2. Lançar hora extra pelo tratamento**
-> "O gestor pediu para incluir 2h extras da equipe pelo sistema. Pode?"
+**2. Clique duplicado**
+> "O colaborador bateu duas vezes seguidas sem querer."
 
-Não. A empresa não pode inserir marcações para contabilizar horas extras. O empregado registra a saída real ao fim do trabalho, e só marca de novo se houver um intervalo efetivo. *Fontes: FAQ MTE nº 55; art. 82.*
+Ajustes → clique na batida repetida → motivo → **Anular** (dá para **Reverter anulação** depois). *Fontes: OnTime › Ajustes; art. 74, IV; art. 82.*
 
-**3. Jornada noturna que passa da meia-noite**
-> "Turno das 19h às 2h com intervalo às 23h30. Como fica no AEJ?"
+**3. "Quero apagar a marcação"**
+> "Posso apagar uma marcação que o funcionário fez errado?"
 
-As marcações seguem a sequência da jornada (E1, S1, E2, S2), mesmo em dias diferentes, desde que sejam uma única jornada diária. *Fonte: FAQ MTE nº 58.*
+Não: o sistema não pode permitir alterar o que o empregado registrou. O caminho é **Ajustar marcação** ou **Anular**, com motivo. *Fontes: art. 74, IV; Decreto 10.854, art. 31.*
 
-**4. Intervalo pré-assinalado**
-> "Usamos pré-assinalação do almoço. Basta informar no cabeçalho do espelho?"
+**4. Lançar hora extra pelo sistema**
+> "O gestor pediu para incluir 2h extras da equipe."
 
-Não. As marcações de saída e retorno do intervalo devem constar do espelho de ponto e do AEJ em cada jornada. *Fontes: FAQ MTE nº 54; CLT, art. 74, § 2º.*
+Não. O colaborador bate a saída real e o extra aparece sozinho no espelho e no banco de horas. *Fontes: FAQ MTE nº 55; art. 82.*
 
-### Configuração do sistema
+**5. Escala 12x36 e feriado com equipe reduzida**
+> "Como cadastro uma escala 12x36?" · "A loja abre no feriado municipal com metade da equipe."
 
-**5. Bloquear marcação fora do horário ou exigir aprovação de hora extra**
-> "Dá para configurar o ponto para só aceitar marcação no horário do turno?"
+Escala de folga → nome do colaborador → sequência `TF`. Feriados → botão do feriado → marque quem trabalha → **Salvar escala**. *Fontes: OnTime › Escala de folga / Feriados.*
 
-Não. O sistema não pode restringir o horário de marcação, marcar automaticamente pelo horário contratual nem exigir autorização prévia para hora extra. *Fontes: art. 74, incisos I a III; Decreto 10.854, art. 31.*
+**6. Folga compensatória**
+> "Como dou uma folga para compensar o banco?"
 
-**6. Ponto por exceção**
-> "Podemos registrar só as horas extras e faltas, em vez de todas as marcações?"
+Banco de horas → extrato → **Lançar folga compensatória**. *Fonte: OnTime › Banco de horas.*
 
-Sim, o registro por exceção é permitido no REP-P, desde que haja acordo individual escrito, convenção ou acordo coletivo. *Fontes: CLT, art. 74, § 4º; FAQ MTE nº 24 e 25.*
+**7. Fiscalização**
+> "O auditor-fiscal pediu os arquivos."
 
-**7. Pausas da NR-17**
-> "As pausas de digitação do atendimento precisam ser batidas no ponto?"
-
-Não. Elas não são intervalo de repouso: devem ser controladas por outro meio. *Fonte: FAQ MTE nº 48.*
-
-### Direitos do empregado
-
-**8. Comprovante de marcação**
-> "O funcionário reclamou que não recebe comprovante na hora. Estamos errados?"
-
-Não é obrigatório emitir no momento, desde que o comprovante fique acessível eletronicamente após cada marcação, sem pedido prévio, e que o empregado consiga extrair os das últimas 48 horas. *Fontes: arts. 79 e 80; FAQ MTE nº 40.*
-
-**9. Acesso ao espelho de ponto**
-> "Com que frequência o funcionário precisa ver o espelho de ponto, e o que deve constar nele?"
-
-No mínimo mensalmente, em meio eletrônico ou impresso. O espelho deve trazer as identificações, o horário contratual, as marcações originais e as tratadas, e a duração das jornadas. *Fonte: art. 84.*
-
-### Fiscalização e documentos
-
-**10. Auditor-fiscal pediu os arquivos**
-> "A fiscalização chegou. O que preciso entregar e em quanto tempo?"
-
-O AFD do REP-P deve ser gerado e entregue prontamente. O AEJ e o espelho de ponto devem ser entregues no prazo mínimo de dois dias, a critério do auditor. Também é preciso ter o Atestado Técnico e Termo de Responsabilidade em PDF. *Fontes: art. 81, § 2º; art. 85; art. 89, §§ 3º e 4º.*
-
-**11. Atestado técnico em empresa com filiais**
-> "Precisamos de um atestado técnico para cada filial?"
-
-Não. O atestado emitido para o CNPJ da matriz vale para todos os estabelecimentos. Em grupo econômico, é preciso um por CNPJ matriz. Sem o atestado, a empresa não pode usar o sistema. *Fontes: FAQ MTE nº 43; art. 89, § 4º.*
+Relatórios → **Baixar AFD** (entrega imediata), AEJ e espelhos (prazo mínimo de dois dias), Atestado Técnico assinado; rode a Auditoria antes. *Fontes: OnTime › Relatórios / Auditoria; art. 81, § 2º; art. 85; art. 89.*
 
 ### O que o assistente não faz
 
-- **Cálculos de folha, banco de horas ou adicional noturno:** a base não traz regras de cálculo.
-- **Temas fora do controle de jornada:** férias, rescisão, CTPS etc. Ele responde que não encontrou na base.
+- **Ver dados da empresa:** ele não acessa o banco do OnTime. "Quantas horas a Ana fez?" → indica a tela (Relatórios, Banco de horas).
+- **Cálculos de folha e valores em reais:** explica como o OnTime apura as horas, mas não calcula folha.
+- **Temas fora do controle de jornada:** rescisão, CTPS, integrações etc. Ele responde que não encontrou na base.
 - **Dúvidas sobre REP-C (relógio físico) ou REP-A:** ele lembra que o sistema é REP-P.
 - **Substituir o jurídico:** em caso de autuação ou processo, ele recomenda validar com o jurídico.
 
-## Base de conhecimento (`dados/rep-p/`)
+## Base de conhecimento (`dados/ontime-rh/`)
+
+Os arquivos são lidos em ordem alfabética: primeiro o uso do OnTime, depois a lei como apoio.
 
 | Arquivo | Conteúdo | Fonte |
 |---|---|---|
 | `00-instrucoes.md` | Papel e regras do assistente (edite aqui o comportamento) | — |
-| `01-portaria-secao-iv.md` | Portaria 671, Cap. V, Seção IV: texto literal, sem as partes só de REP-C, REP-A, registro manual/mecânico e importador | [Portaria compilada em 21/07/2026](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/WORDPortarian671de8denovembrode2021compilada21.07.2026.pdf) |
-| `02-faq-mte-rh.md` | 25 dos 59 itens do FAQ oficial (os úteis ao RH com REP-P), em texto literal | [Perguntas e Respostas – MTE](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/fiscalizacao-do-trabalho/Perguntas%20e%20Respostas%20REP) |
-| `03-decreto-clt.md` | Decreto 10.854/2021 arts. 31–32 e CLT art. 74, em **resumo** (com trechos literais entre aspas) | [Decreto](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/decreto/d10854.htm) · [CLT](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm) |
+| `10-visao-geral.md` | O que é o OnTime, perfis, menu e glossário em linguagem de RH | Telas e documentação do OnTime |
+| `20-dia-a-dia.md` | Dashboard, Dias em aberto, Ajustes (incluir, corrigir, anular, reverter), Justificativas | idem |
+| `30-cadastros.md` | Empresa, Colaboradores, Departamentos, Jornadas, Escala de folga, Férias, Feriados | idem |
+| `40-calculos.md` | Como o OnTime apura: pares, tolerância, hora noturna, extras, faltas, banco de horas | idem |
+| `50-relatorios-fiscalizacao.md` | Espelho, consolidado, AFD, AEJ, Atestado, comprovante, Auditoria e roteiro de fiscalização | idem |
+| `60-situacoes-frequentes.md` | 24 situações: o que fazer no OnTime + por quê | idem + lei |
+| `90-lei-portaria-671.md` | Portaria 671, Cap. V, Seção IV: texto literal, só os artigos úteis ao RH com REP-P | [Portaria compilada em 21/07/2026](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/WORDPortarian671de8denovembrode2021compilada21.07.2026.pdf) |
+| `91-lei-faq-mte.md` | 14 itens do FAQ oficial, em texto literal | [Perguntas e Respostas – MTE](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/fiscalizacao-do-trabalho/Perguntas%20e%20Respostas%20REP) |
+| `92-lei-decreto-clt.md` | Decreto 10.854/2021 arts. 31–32 e CLT art. 74, em **resumo** (com trechos literais entre aspas) | [Decreto](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/decreto/d10854.htm) · [CLT](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm) |
+
+**Quando o OnTime mudar** (tela nova, botão renomeado), atualize o arquivo `10`–`60` correspondente: os nomes de telas e botões na base precisam ser os mesmos da interface.
 
 Base montada em 02/12/2026. **Atualize** quando o MTE publicar nova compilação da Portaria 671 ou novos itens no FAQ: confira a data na [página do REP](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/fiscalizacao-do-trabalho/rep) e edite o `.md` correspondente.
 
@@ -141,12 +124,12 @@ npm run lacunas
 ```
 Perguntas sem resposta na base: 6
 
-Lacunas (o que acrescentar aos .md de dados/rep-p/):
+Lacunas (o que acrescentar aos .md de dados/ontime-rh/):
     4x  2026-12-10  Como calcular o adicional noturno no espelho?
     2x  2026-12-09  O banco de horas precisa de acordo escrito?
 ```
 
-Use a lista para decidir o que acrescentar aos `.md` (por exemplo, um item do FAQ ou um artigo da CLT). Para detectar essas perguntas, o modelo começa a resposta com o marcador `[SEM_BASE]` (regra 4 de `00-instrucoes.md`), que o código remove antes de devolvê-la.
+Use a lista para decidir o que acrescentar aos `.md` (por exemplo, uma situação nova em `60-situacoes-frequentes.md`, um item do FAQ ou um artigo da CLT). Para detectar essas perguntas, o modelo começa a resposta com o marcador `[SEM_BASE]` (regra 7 de `00-instrucoes.md`), que o código remove antes de devolvê-la.
 
 > **LGPD:** as perguntas do RH podem conter nomes de funcionários. Por isso só as perguntas sem resposta são gravadas e o id da sessão não é guardado. Mesmo assim, a pasta `logs/` não deve ser versionada nem compartilhada (já está no `.gitignore`). Apague-a depois de atualizar a base.
 
@@ -157,10 +140,10 @@ Use a lista para decidir o que acrescentar aos `.md` (por exemplo, um item do FA
 ```
 server.js          rotas HTTP: GET / e POST /api/pergunta
 src/llm.js         chamarLLM(): fetch para a API + log de tokens
-src/resposta.js    responder(): base em dados/rep-p/ + memória por sessão
+src/resposta.js    responder(): base em dados/ontime-rh/ + memória por sessão
 src/registro.js    log das perguntas sem resposta (logs/perguntas.jsonl)
 scripts/lacunas.js relatório do que falta na base (npm run lacunas)
-dados/rep-p/       base de conhecimento (.md)
+dados/ontime-rh/   base de conhecimento (.md): uso do OnTime + lei
 public/index.html  interface do chat
 testes.js          testes sem LLM + perguntas com a fonte esperada
 ```

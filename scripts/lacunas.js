@@ -29,7 +29,7 @@ for (const r of semBase) {
 if (!grupos.size) {
   console.log("Nenhuma lacuna: todas as perguntas foram respondidas pela base.");
 } else {
-  console.log("Lacunas (o que acrescentar aos .md de dados/rep-p/):");
+  console.log("Lacunas (o que acrescentar aos .md de dados/ontime-rh/):");
   for (const g of [...grupos.values()].sort((a, b) => b.vezes - a.vezes)) {
     console.log(`  ${String(g.vezes).padStart(3)}x  ${g.ultima.slice(0, 10)}  ${g.pergunta}`);
   }

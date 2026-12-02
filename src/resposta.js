@@ -4,7 +4,7 @@ import { chamarLLM } from "./llm.js";
 import { registrar } from "./registro.js";
 
 // A LLM não conhece as regras do NOSSO sistema: colocamos a base inteira no contexto.
-const PASTA = new URL("../dados/rep-p/", import.meta.url);
+const PASTA = new URL("../dados/ontime-rh/", import.meta.url);
 const arquivos = (await readdir(PASTA)).filter((nome) => nome.endsWith(".md")).sort();
 const textos = await Promise.all(arquivos.map((nome) => readFile(new URL(nome, PASTA), "utf8")));
 const [instrucoes, ...base] = textos;

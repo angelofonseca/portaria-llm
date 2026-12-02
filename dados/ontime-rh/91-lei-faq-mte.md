@@ -2,40 +2,7 @@
 
 > Fonte: Ministério do Trabalho e Emprego — "Perguntas e Respostas - Portaria n° 671/2021" — https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/fiscalizacao-do-trabalho/Perguntas%20e%20Respostas%20REP · obtido em 02/12/2026
 > Texto literal das respostas, com a numeração original. Foram omitidos os itens exclusivos de REP-C (5–11, 15), de REP-A (13, 23, 26, 27), os técnicos para desenvolvedores (17, 20, 28–35, 37, 41, 42, 44–46, 49–51, 53, 59) e o item 16 (excluído pelo MTE).
-
-### FAQ MTE nº 1 (ATUALIZADO EM 31/03/2022)
-**Pergunta:** Qual é o objetivo da Portaria nº 671/2021 em relação ao tema controle de jornada?
-
-A regulamentação através do Decreto nº 10.854/2021 e da Portaria nº 671/2021 espelha o anseio dos atores das relações de trabalho por modernização, praticidade e celeridade, sem perda da segurança jurídica nos controles de jornada. O novo REP-P possibilitará aos empregadores disponibilizar registradores de ponto com a utilização das novas tecnologias, como a marcação de ponto mobile. O REP-C, modelo criado em 2009 pela Portaria nº 1.510/2009, continuará existindo e atendendo às necessidades dos vários setores da economia. A negociação coletiva continua a ser contemplada e celebrada, ao permitir a autocomposição na formulação dos sistemas REP-A, por meio de instrumentos coletivos de trabalho. Além dos objetivos supracitados, a portaria possui o intuito de centralizar o tema em um único normativo.
-
-### FAQ MTE nº 2 (09/02/2022)
-**Pergunta:** Quais são as normais gerais que devem ser observadas por todos os tipos de REP previsto na Portaria nº 671/2021?
-
-Todos os REPs devem seguir os princípios e normas estabelecidos nos art. 31 e 32 do Decreto nº 10.854/2021.
-
-### FAQ MTE nº 3 (09/02/2022)
-**Pergunta:** Quando a Portaria nº 671/2021 entrará em vigor em relação ao Capítulo V, Seção IV “Da anotação da hora de entrada e de saída em registro manual, mecânico ou eletrônico”?
-
-Em 10/02/2022, conforme art. 401, inciso I.
-
-### FAQ MTE nº 4 (09/02/2022)
-**Pergunta:** A partir da publicação da Portaria nº 671/2021 quais serão os tipos de SREP (Sistema de Registro Eletrônico de Ponto) existentes?
-
-I - SREP convencional: composto pelo registrador eletrônico de ponto convencional - REP-C e pelo Programa de Tratamento de Registro de Ponto;
-
-II - SREP alternativo: composto pelo registrador eletrônico de ponto alternativo - REP-A e pelo Programa de Tratamento de Registro de Ponto;
-
-III - SREP via programa: composto pelo registrador eletrônico de ponto via programa - REP-P, pelos coletores de marcações, pelo armazenamento de registro de ponto e pelo Programa de Tratamento de Registro de Ponto.
-
-### FAQ MTE nº 12 (09/02/2022)
-**Pergunta:** Os modelos de equipamentos REP-P precisam de certificação e homologação junto ao Ministério do Trabalho e Previdência?
-
-Conforme art. 91 da Portaria nº 671/2021, o REP-P precisa apenas de certificado de registro de programa de computador no Instituto Nacional da Propriedade Industrial - INPI.
-
-### FAQ MTE nº 14 (09/02/2022)
-**Pergunta:** O que diferencia o REP-P do REP-A?
-
-A principal diferença é que o REP-A deve ser autorizado por convenção ou acordo coletivo. Essa autorização não é necessária para o REP-P, que possui requisitos técnicos definidos na Portaria nº 671 (Anexo IX) e necessita de registro de programa de computador no Instituto Nacional da Propriedade Industrial - INPI.
+> Seleção para o RH: também foram omitidos itens gerais ou técnicos (1–4, 12, 14, 21, 36, 47, 52, 57). Este arquivo é a camada legal de APOIO: o passo a passo no sistema está nos arquivos do OnTime.
 
 ### FAQ MTE nº 18 (ATUALIZADO em 14/08/2023)
 **Pergunta:** Com a Portaria nº 671/2021, como fica a geração dos arquivos AFDT (Arquivo Fonte de Dados Tratados) e ACJEF (Arquivo de Controle de Jornada para Efeitos Fiscais)?
@@ -48,11 +15,6 @@ Com a entrada em vigor da Portaria nº 671/2021, esses arquivos foram substituí
 **Pergunta:** O que é AEJ (Arquivo Eletrônico de Jornada)?
 
 O AEJ é um arquivo que contém informações relativas ao pós-processamento dos dados gerados pelo REP-C, REP-A ou REP-P e deve ser gerado pelo Programa de Tratamento de Ponto (PTRP), conforme leiaute definido no Anexo VI da Portaria nº 671/2021 nas especificações disponíveis no portal gov.br (leiaute-do-arquivo-eletronico-de-jornada-aej.pdf).
-
-### FAQ MTE nº 21 (09/02/2022)
-**Pergunta:** No Registro tipo 4 do AEJ (Arquivo Eletrônico de Jornada) - Como deve ser preenchida a duração da jornada (campo "durJornada") do horário contratual? É a jornada diária, exemplo 8h, semanal 44h ou mensal?
-
-O campo "durJornada" do registro tipo 4 do AEJ deve ser preenchido com a jornada diária do empregado em minutos.
 
 ### FAQ MTE nº 22 (09/02/2022)
 **Pergunta:** Em relação ao Atestado Técnico e Termo de Responsabilidade, pode-se omitir os campos empresa, razão social e CNPJ do atestado?
@@ -68,11 +30,6 @@ O controle de jornada por exceção não é um tipo de REP. É uma forma de cons
 **Pergunta:** Os REP-C, REP-P e REP-A podem trabalhar com o ponto por exceção?
 
 Sim, conforme o § 4º do art. 74 do Decreto-Lei nº 5.452, de 1943 - CLT, não somente os tipos de registrador eletrônico (REP-C, REP-A e REP-P), mas também o registro manual ou mecânico de ponto, podem trabalhar com a consignação por exceção, desde que autorizado por instrumento coletivo de trabalho ou acordo individual.
-
-### FAQ MTE nº 36 (31/03/2022)
-**Pergunta:** O Programa de Tratamento de Registro de Ponto (PTRP) precisa ser homologado em algum órgão?
-
-Não, o PTRP não precisa ser homologado.
 
 ### FAQ MTE nº 38 (31/03/2022)
 **Pergunta:** O Arquivo Fonte de Dados (AFD) para efeitos fiscais e legais pode ser gerado pelo Programa de Tratamento de Registro de Ponto (PTRP)?
@@ -94,20 +51,10 @@ A emissão do comprovante no momento do registro de ponto não é obrigatória c
 
 Conforme o Anexo VII da Portaria nº 671/2021, deve ser informado o CNPJ/CPF da empresa destinatária. Dessa forma, o Atestado Técnico e Termo de Responsabilidade pode ser gerado para o CNPJ matriz, o qual valerá para todos os estabelecimentos. No caso de grupo econômico, é necessário gerar um atestado para cada CNPJ matriz.
 
-### FAQ MTE nº 47 (31/03/2022)
-**Pergunta:** Como deve ser o preenchimento do Cadastro Nacional de Obras (CNO) e do Cadastro de Atividade Econômica da Pessoa Física (CAEPF) no cabeçalho dos arquivos, no Comprovante de Registro de Ponto do Trabalhador e no relatório Espelho de Ponto Eletrônico?
-
-A informação do CNO e do CAEPF são opcionais.
-
 ### FAQ MTE nº 48 (31/03/2022)
 **Pergunta:** As pausas previstas na Norma Regulamentadora (NR) 17 devem ser marcadas no REP?
 
 Não. Essas pausas não constituem intervalo de repouso/alimentação, mas sim pausas inseridas na jornada de trabalho para garantir a saúde do trabalhador. O empregador deverá utilizar outra forma de controle das pausas para demonstrar o cumprimento da NR 17.
-
-### FAQ MTE nº 52 (31/08/2023)
-**Pergunta:** A marcação off-line, prevista no Item 4 e 5 do anexo IX, é obrigatória para o REP-P?
-
-A marcação off-line não é obrigatória para o REP-P, pois em algumas arquiteturas não há possibilidade da realização desse tipo de marcação.
 
 ### FAQ MTE nº 54 (28/03/2025)
 **Pergunta:** A marcação da pré-assinalação do intervalo intrajornada (art. 74, § 2º, da CLT), quando adotada pela empresa, deve ser realizada no arquivo AEJ ou basta que conste do espelho de ponto como informação geral no cabeçalho do Relatório?
@@ -123,11 +70,6 @@ O empregado que realiza horas extras não deve fazer nova marcação do ponto en
 **Pergunta:** Quando o empregado deixar de marcar o ponto por esquecimento, devo apenas abonar a falta ou é preciso preencher alguma marcação?
 
 As marcações de entrada e saída no ponto eletrônico devem ser fidedignas à realidade fática, sob pena de infração à legislação trabalhista. Porém, existem situações excepcionais que devem ser tratadas por meio do Programa de Tratamento de Registro de Ponto, como no caso de esquecimento pelo empregado. A função de tratamento dos dados se limitará a acrescentar informações para complementar eventuais omissões no registro de ponto, inclusive ausências e movimentações do banco de horas, ou indicar marcações indevidas (art. 82, Parágrafo único da Portaria MTP 671/2021). É importante ressaltar que jornadas com número de marcações únicas ou ímpares no AEJ estarão automaticamente erradas e serão passíveis de autuação pela fiscalização trabalhista, haja vista que para toda entrada no trabalho do empregado deve necessariamente corresponder uma saída dentro da mesma jornada diária. As marcações são realizadas por pares: E1 – entrada 1 e S1 – saída 1; E2 – entrada 2 e S2 – saída 2; e assim por diante.
-
-### FAQ MTE nº 57 (28/03/2025)
-**Pergunta:** A informação do Registro tipo 4 do AEJ (Arquivo Eletrônico de Jornada) relativa ao horário contratual (campo "durJornada") deve ser preenchida para todas as jornadas realizadas?
-
-A informação relativa ao horário contratual deve ser preenchida nas jornadas diárias de todos os empregados. A ausência de informação sobre o horário contratual está em desacordo com a Portaria MTP 671/2021 e sujeita o empregador à autuação pela fiscalização trabalhista. Trata-se de informação fundamental a ser preenchida no AEJ, conforme as especificações constantes no portal.gov (leiaute-do-arquivo-eletronico-de-jornada-aej.pdf), uma vez que o cômputo dos intervalos intrajornadas e das horas extras estão diretamente relacionados a essa informação do horário contratual, que deve espelhar fidedignamente à realidade fática.
 
 ### FAQ MTE nº 58 (28/03/2025)
 **Pergunta:** Como deve ser lançada a marcação de ponto no AEJ do empregado que tem início de trabalho em um dia e fim do trabalho no dia seguinte?
