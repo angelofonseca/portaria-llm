@@ -54,7 +54,7 @@ const servidor = http.createServer(async (req, res) => {
 });
 
 servidor.listen(PORTA, () => {
-  console.log(`Assistente REP-P rodando em http://localhost:${PORTA}`);
+  console.log(`Assistente de RH do OnTime rodando em http://localhost:${PORTA}`);
 });
 
 function lerCorpo(req) {

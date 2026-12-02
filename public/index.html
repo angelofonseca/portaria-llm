@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assistente REP-P · Portaria 671</title>
+<title>Assistente de RH · OnTime</title>
 <style>
   :root { --laranja: #FF822C; --escuro: #1A1A1A; --fundo: #F8F6F0; }
   * { box-sizing: border-box; }
@@ -25,23 +25,24 @@
 </style>
 </head>
 <body>
-<header>Assistente REP-P<small>Dúvidas de RH sobre controle de ponto · Portaria MTP 671/2021</small></header>
+<header>Assistente de RH do OnTime<small>Como fazer no sistema de ponto · com respaldo da Portaria MTP 671/2021</small></header>
 <main>
   <div id="conversa">
-    <div class="msg ia">Olá! Pergunte sobre marcação de ponto, tratamento, espelho de ponto, comprovante ou fiscalização. Eu respondo com base na Portaria 671 e no FAQ oficial do MTE, citando a fonte.</div>
+    <div class="msg ia">Olá! Pergunte como fazer no OnTime: tratar dia em aberto, ajustar ou anular batida, escala de folga, feriados, banco de horas, relatórios e fiscalização. Eu indico a tela e, quando for o caso, a regra da Portaria 671.</div>
   </div>
   <div id="sugestoes">
-    <button type="button">O funcionário esqueceu de bater o ponto. O que fazer?</button>
-    <button type="button">Posso lançar hora extra pelo programa de tratamento?</button>
-    <button type="button">O comprovante precisa ser emitido na hora da marcação?</button>
-    <button type="button">As pausas da NR-17 precisam ser marcadas no ponto?</button>
+    <button type="button">O funcionário esqueceu de bater a saída. Como lanço?</button>
+    <button type="button">O colaborador bateu o ponto duas vezes. O que faço?</button>
+    <button type="button">Como cadastro uma escala 12x36?</button>
+    <button type="button">Posso lançar hora extra pelo sistema?</button>
+    <button type="button">O fiscal pediu os arquivos. O que entrego?</button>
   </div>
   <form id="form">
-    <textarea id="texto" rows="2" placeholder="Digite sua dúvida sobre o ponto" required></textarea>
+    <textarea id="texto" rows="2" placeholder="Digite sua dúvida sobre o OnTime ou o ponto" required></textarea>
     <button id="enviar">Enviar</button>
   </form>
 </main>
-<footer>Não substitui orientação jurídica · base de 02/12/2026 (Portaria 671 compilada em 21/07/2026 e FAQ do MTE)</footer>
+<footer>Não substitui orientação jurídica · base de 02/12/2026 (manual do OnTime, Portaria 671 compilada em 21/07/2026 e FAQ do MTE)</footer>
 <script>
   const sessao = crypto.randomUUID();
   const conversa = document.getElementById("conversa");
