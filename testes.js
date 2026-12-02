@@ -1,8 +1,8 @@
 // Bateria de testes: perguntas típicas do RH e a fonte que a resposta deve citar.
-// Uso: npm run teste   (cada caso com a LLM gasta 1 pedido da cota e ~9 mil tokens de entrada)
+// Uso: npm run teste   (cada caso com a LLM gasta 1 pedido da cota e ~1 a 2,5 mil tokens de entrada)
 
 process.env.MODO_TESTE = "1";
-const { responder, extrairSemBase } = await import("./src/resposta.js");
+const { responder, extrairSemBase, montarSistema } = await import("./src/resposta.js");
 const { normalizar } = await import("./src/registro.js");
 
 // 1) Testes sem gastar tokens
@@ -21,6 +21,18 @@ confere("marcador em negrito também é removido",
   !extrairSemBase("**[SEM_BASE]** Não encontrei.").texto.includes("SEM_BASE"));
 confere("resposta comum não é marcada como sem base",
   !extrairSemBase("Sim, pelo programa de tratamento (art. 82 da Portaria 671).").semBase);
+
+// A busca precisa trazer o trecho certo (e a lei citada por ele) sem estourar o limite.
+const busca = (pergunta, ...esperados) => {
+  const sistema = montarSistema(pergunta);
+  return esperados.every((e) => sistema.includes(e)) && sistema.length < 13000;
+};
+confere("busca: esquecimento traz Ajustes e o FAQ nº 56",
+  busca("O João esqueceu de registrar a saída ontem", "Ajustes — incluir batida", "FAQ MTE nº 56"));
+confere("busca: 12x36 traz Escala de folga", busca("Como cadastro uma escala 12x36?", "[OnTime] Escala de folga"));
+confere("busca: fiscal traz o roteiro e o art. 85",
+  busca("O auditor-fiscal pediu os arquivos", "Roteiro: o auditor-fiscal", "### Art. 85"));
+confere("busca: pergunta fora do tema não traz trecho", busca("Qual é a capital da França?", "(nenhum trecho encontrado)"));
 
 // 2) Testes com a LLM
 // cita: a resposta precisa citar ao menos uma dessas fontes legais.
@@ -68,4 +80,4 @@ for (const [i, caso] of casos.entries()) {
   const marca = r.semBase ? " [sem base]" : "";
   console.log(`${ok ? "OK  " : "FALHOU"} "${caso.pergunta}"${marca}\n     ${r.resposta.replace(/\s+/g, " ").slice(0, 300)}\n`);
 }
-console.log(`Sem LLM: ${4 - falhasLocais}/4 · Com a LLM: ${acertos}/${casos.length}`);
+console.log(`Sem LLM: ${8 - falhasLocais}/8 · Com a LLM: ${acertos}/${casos.length}`);

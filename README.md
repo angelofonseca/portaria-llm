@@ -6,13 +6,17 @@ Projeto derivado da Aula 2 de LLM (FIA). Sem dependências: só Node.
 
 ## Como funciona
 
-A base inteira (~13 mil tokens pela estimativa do log `[base]`) vai no prompt de sistema a cada pergunta. Não há busca: é o mesmo padrão "base no contexto" da aula, com o manual do OnTime e os textos oficiais.
+A base tem ~12 mil tokens, mas **não vai inteira** para a LLM. A cada pergunta, `src/busca.js` escolhe as seções (`### ...`) mais ligadas a ela e manda só esses trechos: cerca de 1 a 2,5 mil tokens de prompt de sistema, contra ~13 mil quando a base ia inteira.
 
 ```
-pergunta ──► src/resposta.js (instruções + base + histórico da sessão) ──► src/llm.js ──► resposta
+pergunta ──► src/busca.js (seções relevantes) ──► src/resposta.js (instruções + trechos + histórico) ──► src/llm.js ──► resposta
 ```
 
-- `src/resposta.js` lê todos os `.md` de `dados/ontime-rh/` em ordem alfabética e mostra no terminal o tamanho estimado da base.
+- **Busca sem dependências:** palavras em comum entre pergunta e seção, pesando mais as raras e as do título (IDF). Até 6 seções, limite de 9 mil caracteres.
+- **Fonte legal junto:** se uma seção escolhida cita "FAQ MTE nº 56" ou "art. 82", o texto desse item da lei também vai, para a resposta poder citar a fonte.
+- **Seguimento:** a pergunta anterior da sessão entra na busca ("e se for no feriado?").
+- Pergunta sem nenhuma seção relacionada vai sem trechos, e o modelo responde com `[SEM_BASE]`.
+- `src/resposta.js` mostra no terminal o tamanho total da base e, a cada pergunta, os tokens estimados do prompt (`[busca]`).
 - `src/llm.js` mostra no terminal os tokens **reais** de cada chamada.
 
 ## Casos de uso
@@ -140,7 +144,8 @@ Use a lista para decidir o que acrescentar aos `.md` (por exemplo, uma situaçã
 ```
 server.js          rotas HTTP: GET / e POST /api/pergunta
 src/llm.js         chamarLLM(): fetch para a API + log de tokens
-src/resposta.js    responder(): base em dados/ontime-rh/ + memória por sessão
+src/busca.js       indexar()/buscar(): escolhe as seções da base para cada pergunta
+src/resposta.js    responder(): trechos da base + memória por sessão
 src/registro.js    log das perguntas sem resposta (logs/perguntas.jsonl)
 scripts/lacunas.js relatório do que falta na base (npm run lacunas)
 dados/ontime-rh/   base de conhecimento (.md): uso do OnTime + lei
