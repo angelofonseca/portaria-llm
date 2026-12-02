@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demonstração do widget · Assistente de RH</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; color: #0f172a; }
+  code, pre { background: #f1f5f9; border-radius: 6px; }
+  code { padding: 0.1rem 0.3rem; }
+  pre { padding: 1rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Widget do assistente</h1>
+<p>Esta página simula um sistema qualquer com o widget embutido: o botão no canto inferior direito abre o chat.</p>
+<p>Para usar em outro sistema:</p>
+<pre><code>&lt;script src="http://ENDERECO-DO-ASSISTENTE/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  AssistenteRH.iniciar({
+    endpoint: "/api/proxy-do-sistema",   // confere o login e repassa a pergunta
+    headers: () =&gt; ({ Authorization: "Bearer " + localStorage.getItem("token") }),
+  });
+&lt;/script&gt;</code></pre>
+<p>Cores: defina <code>--assistente-cor</code>, <code>--assistente-fundo</code>, <code>--assistente-texto</code>… no CSS da página.</p>
+
+<script src="/widget.js"></script>
+<script>AssistenteRH.iniciar();</script>
+</body>
+</html>

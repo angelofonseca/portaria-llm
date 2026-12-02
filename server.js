@@ -12,7 +12,13 @@ if (!process.env.OPENROUTER_API_KEY && !process.env.LLM_URL?.includes("localhost
   console.warn("Aviso: OPENROUTER_API_KEY não definida. Copie .env.example para .env.");
 }
 
-const pagina = await readFile(new URL("./public/index.html", import.meta.url));
+// Arquivos públicos, lidos uma vez na subida. widget.js é o chat para embutir em outros sistemas.
+const publico = async (nome) => readFile(new URL(`./public/${nome}`, import.meta.url));
+const ARQUIVOS = {
+  "/": { corpo: await publico("index.html"), tipo: "text/html; charset=utf-8" },
+  "/demo": { corpo: await publico("demo.html"), tipo: "text/html; charset=utf-8" },
+  "/widget.js": { corpo: await publico("widget.js"), tipo: "text/javascript; charset=utf-8" },
+};
 
 const servidor = http.createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", CORS_ORIGEM);
@@ -23,9 +29,10 @@ const servidor = http.createServer(async (req, res) => {
     return res.writeHead(204).end();
   }
 
-  if (req.method === "GET" && req.url === "/") {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(pagina);
+  const arquivo = req.method === "GET" && ARQUIVOS[req.url.split("?")[0]];
+  if (arquivo) {
+    res.writeHead(200, { "Content-Type": arquivo.tipo, "Cache-Control": "no-cache" });
+    return res.end(arquivo.corpo);
   }
 
   if (req.method === "POST" && req.url === "/api/pergunta") {

@@ -62,6 +62,23 @@ confere("sessão ativa mantém o histórico", ativa.length === 1);
 confere("sessão expirada recomeça vazia",
   historicoDe("ativa", t0 + 3 * SESSAO_EXPIRA_MS).length === 0);
 
+// Widget: carrega public/widget.js num contexto isolado (ele não toca no DOM ao carregar).
+const { readFileSync } = await import("node:fs");
+const { runInNewContext } = await import("node:vm");
+const janela = {};
+runInNewContext(readFileSync(new URL("./public/widget.js", import.meta.url), "utf8"), {
+  window: janela,
+  document: {},
+  location: { origin: "http://localhost" },
+});
+const formatar = janela.AssistenteRH.formatar;
+confere("widget escapa o HTML vindo da LLM",
+  !formatar("<script>x</script> **<img src=x onerror=y>**").includes("<script") &&
+  !formatar("**<img src=x onerror=y>**").includes("<img"));
+confere("widget formata negrito e listas",
+  formatar("Vá em **Ajustes**:\n1. Abra\n2. Salve") ===
+  "<p>Vá em <strong>Ajustes</strong>:</p><ol><li>Abra</li><li>Salve</li></ol>");
+
 // 2) Testes com a LLM
 // cita: a resposta precisa citar ao menos uma dessas fontes legais.
 // tela: a resposta precisa nomear a tela do OnTime onde se faz a tarefa.
@@ -111,4 +128,4 @@ for (const [i, caso] of casos.entries()) {
   const marca = r.semBase ? " [sem base]" : "";
   console.log(`${ok ? "OK  " : "FALHOU"} "${caso.pergunta}"${marca}\n     ${r.resposta.replace(/\s+/g, " ").slice(0, 300)}\n`);
 }
-console.log(`Sem LLM: ${19 - falhasLocais}/19 · Com a LLM: ${acertos}/${casos.length}`);
+console.log(`Sem LLM: ${21 - falhasLocais}/21 · Com a LLM: ${acertos}/${casos.length}`);
