@@ -5,6 +5,7 @@ import { responder } from "./src/resposta.js";
 
 const PORTA = process.env.PORTA ?? 3000;
 const LIMITE_TEXTO = 1000; // caracteres: texto grande = muitos tokens
+const LIMITE_CORPO = 10_000; // bytes: folga para a pergunta + sessao, sem deixar encher a memória
 const CORS_ORIGEM = process.env.CORS_ORIGEM ?? "*";
 
 if (!process.env.OPENROUTER_API_KEY && !process.env.LLM_URL?.includes("localhost")) {
@@ -28,9 +29,17 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   if (req.method === "POST" && req.url === "/api/pergunta") {
+    let corpo;
+    try {
+      corpo = await lerCorpo(req);
+    } catch (erro) {
+      if (erro.code !== "CORPO_GRANDE") return enviarJSON(res, 400, { erro: "Não consegui ler o pedido." });
+      res.setHeader("Connection", "close"); // não lê o resto do corpo
+      return enviarJSON(res, 413, { erro: "Pedido grande demais." });
+    }
     let sessao, pergunta;
     try {
-      ({ sessao, pergunta } = JSON.parse(await lerCorpo(req)));
+      ({ sessao, pergunta } = JSON.parse(corpo));
     } catch {
       return enviarJSON(res, 400, { erro: "Corpo inválido: envie JSON." });
     }
@@ -57,10 +66,23 @@ servidor.listen(PORTA, () => {
   console.log(`Assistente de RH do OnTime rodando em http://localhost:${PORTA}`);
 });
 
+// Lê o corpo até LIMITE_CORPO. Passou disso, para de guardar e rejeita com
+// code "CORPO_GRANDE" (sem limite, um POST gigante derrubaria o processo).
 function lerCorpo(req) {
   return new Promise((ok, falha) => {
+    const grande = () => Object.assign(new Error("corpo acima do limite"), { code: "CORPO_GRANDE" });
+    if (Number(req.headers["content-length"]) > LIMITE_CORPO) return falha(grande());
     let corpo = "";
-    req.on("data", (parte) => (corpo += parte));
+    let tamanho = 0;
+    req.on("data", (parte) => {
+      tamanho += parte.length;
+      if (tamanho > LIMITE_CORPO) {
+        req.removeAllListeners("data");
+        req.resume(); // descarta o resto sem guardar
+        return falha(grande());
+      }
+      corpo += parte;
+    });
     req.on("end", () => ok(corpo));
     req.on("error", falha);
   });
