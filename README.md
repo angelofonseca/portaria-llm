@@ -13,7 +13,7 @@ pergunta ──► src/busca.js (seções relevantes) ──► src/resposta.js 
 ```
 
 - **Busca sem dependências:** palavras em comum entre pergunta e seção, pesando mais as raras e as do título (IDF). Até 6 seções, limite de 9 mil caracteres.
-- **Fonte legal junto:** se uma seção escolhida cita "FAQ MTE nº 56" ou "art. 82", o texto desse item da lei também vai, para a resposta poder citar a fonte.
+- **Lei só quando pedida:** se a pergunta é sobre permissão, obrigação ou lei ("posso", "precisa", "fiscal", "apagar"...), os artigos e FAQs citados pelas seções vão junto, para a resposta citar a fonte. Em pergunta de "como fazer", a lei e as linhas "Por quê" das situações ficam de fora.
 - **Seguimento:** a pergunta anterior da sessão entra na busca ("e se for no feriado?").
 - Pergunta sem nenhuma seção relacionada vai sem trechos, e o modelo responde com `[SEM_BASE]`.
 - `src/resposta.js` mostra no terminal o tamanho total da base e, a cada pergunta, os tokens estimados do prompt (`[busca]`).

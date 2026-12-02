@@ -2,7 +2,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { chamarLLM } from "./llm.js";
 import { registrar } from "./registro.js";
-import { buscar, indexar, montarTrechos } from "./busca.js";
+import { buscar, indexar, montarTrechos, perguntaLegal } from "./busca.js";
 
 // A LLM não conhece as regras do NOSSO sistema: colocamos a base no contexto.
 // Mandar a base inteira custava ~13 mil tokens por pergunta. Agora a busca
@@ -20,8 +20,11 @@ console.log(
   `[base] ${base.length} arquivos, ${indice.secoes.length} seções, ~${Math.round(totalBase / 3.5)} tokens no total (só os trechos da pergunta vão para a LLM)`
 );
 
-export function montarSistema(pergunta) {
-  const trechos = montarTrechos(indice.secoes, buscar(indice, pergunta));
+// `pergunta` é o texto da busca (pode incluir a pergunta anterior); `atual` decide
+// se a lei entra: só a pergunta de agora, para o seguimento não herdar o modo legal.
+export function montarSistema(pergunta, atual = pergunta) {
+  const legal = perguntaLegal(atual);
+  const trechos = montarTrechos(indice.secoes, buscar(indice, pergunta, { legal }), { legal });
   return `${instrucoes.texto.trim()}
 
 A BASE abaixo traz só os trechos ligados à pergunta. Se eles não respondem, siga a regra do [SEM_BASE].
@@ -53,7 +56,7 @@ export async function responder(sessao, pergunta) {
 
   // A pergunta anterior entra na busca para perguntas de seguimento ("e no feriado?").
   const anterior = historico.findLast((m) => m.role === "user")?.content ?? "";
-  const sistema = montarSistema(`${pergunta} ${anterior}`);
+  const sistema = montarSistema(`${pergunta} ${anterior}`, pergunta);
   console.log(`[busca] ~${Math.round(sistema.length / 3.5)} tokens de sistema nesta pergunta`);
 
   historico.push({ role: "user", content: pergunta });
@@ -61,7 +64,7 @@ export async function responder(sessao, pergunta) {
   try {
     bruto = await chamarLLM([{ role: "system", content: sistema }, ...historico], {
       temperatura: 0.2,
-      maxTokens: 900,
+      maxTokens: 600,
     });
   } catch (erro) {
     historico.pop();

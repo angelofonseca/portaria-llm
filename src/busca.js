@@ -78,9 +78,26 @@ function citacoes(texto) {
   return chaves;
 }
 
-export function buscar({ secoes, idf }, pergunta) {
+// Pergunta de "como fazer" dispensa a lei; ela só entra quando a pergunta é sobre
+// permissão, obrigação ou lei, ou pede algo que pode ser proibido (apagar, editar...).
+const INICIOS_LEGAIS = [
+  "pode", "poss", "podem", "permit", "proib", "obrig", "precis", "devo", "deve", "lei", "legal",
+  "portar", "clt", "faq", "artig", "fisca", "audit", "multa", "autua", "porque", "apaga", "edita",
+  "altera",
+];
+
+export function perguntaLegal(pergunta) {
+  const texto = normalizar(pergunta);
+  if (texto.includes("por que")) return true;
+  return texto.split(" ").some((p) => INICIOS_LEGAIS.some((inicio) => p.startsWith(inicio)));
+}
+
+const ehLei = (s) => /^9\d-lei-/.test(s.arquivo);
+
+export function buscar({ secoes, idf }, pergunta, { legal = true } = {}) {
   const termos = [...new Set(radicais(pergunta))];
   const pontuadas = secoes
+    .filter((s) => legal || !ehLei(s))
     .map((s) => {
       let pontos = 0;
       for (const t of termos) {
@@ -105,6 +122,7 @@ export function buscar({ secoes, idf }, pergunta) {
     escolhidas.push(s);
     total += s.texto.length;
   }
+  if (!legal) return escolhidas;
 
   // Traz a fonte legal que as seções escolhidas citam (ex.: situação → FAQ nº 56).
   const porChave = new Map(secoes.filter((s) => s.chave).map((s) => [s.chave, s]));
@@ -120,12 +138,14 @@ export function buscar({ secoes, idf }, pergunta) {
 }
 
 // Junta as seções por arquivo, na ordem da base, com o cabeçalho de cada arquivo.
-export function montarTrechos(secoes, escolhidas) {
+// Sem o modo legal, tira das situações a linha "**Por quê:**" (o porquê da lei).
+export function montarTrechos(secoes, escolhidas, { legal = true } = {}) {
   const ordem = new Map(secoes.map((s, i) => [s, i]));
   const porArquivo = new Map();
   for (const s of [...escolhidas].sort((a, b) => ordem.get(a) - ordem.get(b))) {
     if (!porArquivo.has(s.arquivo)) porArquivo.set(s.arquivo, [s.cabecalho]);
-    porArquivo.get(s.arquivo).push(s.texto);
+    const texto = legal ? s.texto : s.texto.replace(/^\*\*Por quê:\*\*.*$\n?/gm, "").trim();
+    porArquivo.get(s.arquivo).push(texto);
   }
   return [...porArquivo.values()].map((partes) => partes.filter(Boolean).join("\n\n")).join("\n\n---\n\n");
 }

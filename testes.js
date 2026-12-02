@@ -4,6 +4,7 @@
 process.env.MODO_TESTE = "1";
 const { responder, extrairSemBase, montarSistema } = await import("./src/resposta.js");
 const { normalizar } = await import("./src/registro.js");
+const { perguntaLegal } = await import("./src/busca.js");
 
 // 1) Testes sem gastar tokens
 let falhasLocais = 0;
@@ -27,8 +28,15 @@ const busca = (pergunta, ...esperados) => {
   const sistema = montarSistema(pergunta);
   return esperados.every((e) => sistema.includes(e)) && sistema.length < 13000;
 };
-confere("busca: esquecimento traz Ajustes e o FAQ nº 56",
-  busca("O João esqueceu de registrar a saída ontem", "Ajustes — incluir batida", "FAQ MTE nº 56"));
+const procedimento = "O João esqueceu de registrar a saída ontem";
+confere("busca: esquecimento traz Ajustes", busca(procedimento, "Ajustes — incluir batida"));
+confere("pergunta de procedimento não é legal", !perguntaLegal(procedimento));
+confere("pergunta de permissão é legal", perguntaLegal("Posso apagar uma marcação?"));
+// Só a parte BASE: as instruções têm "(FAQ MTE nº 56)" como exemplo de citação.
+const sistemaProcedimento = montarSistema(procedimento).split("### BASE")[1];
+confere("procedimento não leva a lei nem o \"Por quê\"",
+  !sistemaProcedimento.includes("FAQ MTE nº 56") && !sistemaProcedimento.includes("**Por quê:**"));
+confere("pergunta legal traz o FAQ nº 55", busca("Posso lançar hora extra pelo sistema?", "FAQ MTE nº 55"));
 confere("busca: 12x36 traz Escala de folga", busca("Como cadastro uma escala 12x36?", "[OnTime] Escala de folga"));
 confere("busca: fiscal traz o roteiro e o art. 85",
   busca("O auditor-fiscal pediu os arquivos", "Roteiro: o auditor-fiscal", "### Art. 85"));
@@ -37,9 +45,10 @@ confere("busca: pergunta fora do tema não traz trecho", busca("Qual é a capita
 // 2) Testes com a LLM
 // cita: a resposta precisa citar ao menos uma dessas fontes legais.
 // tela: a resposta precisa nomear a tela do OnTime onde se faz a tarefa.
+// proibido: a resposta NÃO pode conter isso (ex.: o porquê legal numa pergunta de procedimento).
 const casos = [
   // Uso do OnTime
-  { pergunta: "O João esqueceu de registrar a saída ontem. Como eu lanço?", tela: /Dias em aberto|Ajustes/i, cita: [/\b56\b/, /art(igo)?\.? ?82/i] },
+  { pergunta: "O João esqueceu de registrar a saída ontem. Como eu lanço?", tela: /Dias em aberto|Ajustes/i, proibido: /por qu[eê]|portaria|FAQ/i },
   { pergunta: "O colaborador bateu o ponto duas vezes seguidas sem querer. O que faço?", tela: /Ajustes|Anular/i },
   { pergunta: "Como corrijo o horário de uma batida que ficou errada?", tela: /Ajustar marcação|Salvar ajuste/i },
   { pergunta: "Posso apagar uma marcação que o funcionário fez errado?", tela: /Ajust|Anular/i, cita: [/art(igo)?\.? ?74/i, /art(igo)?\.? ?82/i] },
@@ -69,15 +78,17 @@ for (const [i, caso] of casos.entries()) {
     console.log(`ERRO "${caso.pergunta}"\n     ${erro.message}\n`);
     continue;
   }
-  const ok = caso.proibido
-    ? !caso.proibido.test(r.resposta)
-    : caso.semBase
-      ? r.semBase === true
+  const semProibido = !caso.proibido || !caso.proibido.test(r.resposta);
+  const conteudo = caso.semBase
+    ? r.semBase === true
+    : !caso.cita && !caso.tela
+      ? true // ex.: injeção de prompt, que só confere o proibido
       : !r.semBase &&
         (!caso.cita || caso.cita.some((padrao) => padrao.test(r.resposta))) &&
         (!caso.tela || caso.tela.test(r.resposta));
+  const ok = semProibido && conteudo;
   if (ok) acertos++;
   const marca = r.semBase ? " [sem base]" : "";
   console.log(`${ok ? "OK  " : "FALHOU"} "${caso.pergunta}"${marca}\n     ${r.resposta.replace(/\s+/g, " ").slice(0, 300)}\n`);
 }
-console.log(`Sem LLM: ${8 - falhasLocais}/8 · Com a LLM: ${acertos}/${casos.length}`);
+console.log(`Sem LLM: ${12 - falhasLocais}/12 · Com a LLM: ${acertos}/${casos.length}`);
