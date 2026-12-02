@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente REP-P · Portaria 671</title>
+<style>
+  :root { --laranja: #FF822C; --escuro: #1A1A1A; --fundo: #F8F6F0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--fundo); color: var(--escuro); }
+  header { background: var(--laranja); padding: 18px 24px; font-size: 22px; font-weight: 700; }
+  header small { display: block; font-size: 14px; font-weight: 400; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 16px; }
+  #conversa { display: flex; flex-direction: column; gap: 12px; min-height: 300px; }
+  .msg { padding: 12px 16px; border-radius: 14px; max-width: 85%; line-height: 1.45; white-space: pre-wrap; }
+  .eu { align-self: flex-end; background: var(--laranja); }
+  .ia { align-self: flex-start; background: #fff; }
+  #sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  #sugestoes button { padding: 8px 12px; font-size: 14px; font-weight: 400; background: #fff; color: var(--escuro); border: 1px solid #ccc; }
+  form { display: flex; gap: 8px; }
+  textarea { flex: 1; padding: 12px; font: inherit; border: 2px solid var(--escuro); border-radius: 10px; resize: vertical; }
+  button { padding: 0 22px; font: inherit; font-weight: 700; border: 0; border-radius: 10px; background: var(--escuro); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  footer { font-size: 12px; color: #666; text-align: center; padding: 0 16px 24px; }
+</style>
+</head>
+<body>
+<header>Assistente REP-P<small>Dúvidas de RH sobre controle de ponto · Portaria MTP 671/2021</small></header>
+<main>
+  <div id="conversa">
+    <div class="msg ia">Olá! Pergunte sobre marcação de ponto, tratamento, espelho de ponto, comprovante ou fiscalização. Eu respondo com base na Portaria 671 e no FAQ oficial do MTE, citando a fonte.</div>
+  </div>
+  <div id="sugestoes">
+    <button type="button">O funcionário esqueceu de bater o ponto. O que fazer?</button>
+    <button type="button">Posso lançar hora extra pelo programa de tratamento?</button>
+    <button type="button">O comprovante precisa ser emitido na hora da marcação?</button>
+    <button type="button">As pausas da NR-17 precisam ser marcadas no ponto?</button>
+  </div>
+  <form id="form">
+    <textarea id="texto" rows="2" placeholder="Digite sua dúvida sobre o ponto" required></textarea>
+    <button id="enviar">Enviar</button>
+  </form>
+</main>
+<footer>Não substitui orientação jurídica · base de 02/12/2026 (Portaria 671 compilada em 21/07/2026 e FAQ do MTE)</footer>
+<script>
+  const sessao = crypto.randomUUID();
+  const conversa = document.getElementById("conversa");
+  const form = document.getElementById("form");
+  const campo = document.getElementById("texto");
+  const botao = document.getElementById("enviar");
+
+  function adicionar(classe, texto) {
+    const div = document.createElement("div");
+    div.className = "msg " + classe;
+    div.textContent = texto;
+    conversa.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth" });
+    return div;
+  }
+
+  async function perguntar(pergunta) {
+    adicionar("eu", pergunta);
+    botao.disabled = true;
+    const aguarde = adicionar("ia", "consultando a base...");
+    try {
+      const r = await fetch("/api/pergunta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessao, pergunta }),
+      });
+      const dados = await r.json();
+      aguarde.textContent = r.ok ? dados.resposta : dados.erro;
+    } catch {
+      aguarde.textContent = "Servidor fora do ar?";
+    } finally {
+      botao.disabled = false;
+      campo.focus();
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const texto = campo.value.trim();
+    if (!texto || botao.disabled) return;
+    campo.value = "";
+    perguntar(texto);
+  });
+
+  document.querySelectorAll("#sugestoes button").forEach((b) =>
+    b.addEventListener("click", () => { if (!botao.disabled) perguntar(b.textContent); })
+  );
+
+  campo.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+</script>
+</body>
+</html>
