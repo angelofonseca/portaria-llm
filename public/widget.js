@@ -169,7 +169,6 @@
         <header class="topo">
           <div><h2>${escapar(o.titulo)}</h2><p class="sub">${escapar(o.subtitulo)}</p></div>
           <div class="acoes">
-            <button class="nova" hidden>Nova conversa</button>
             <button class="fechar" aria-label="Fechar">✕</button>
           </div>
         </header>
@@ -198,10 +197,9 @@
     const inicio = $(".inicio");
     const campo = $("textarea");
     const enviarBtn = $(".enviar");
-    const novaBtn = $(".nova");
     const contador = $(".contador");
 
-    let sessao = crypto.randomUUID();
+    const sessao = crypto.randomUUID();
     let aguardando = false;
 
     const abrir = () => {
@@ -217,7 +215,6 @@
     const atualizar = () => {
       contador.textContent = `${campo.value.length}/${o.limite}`;
       enviarBtn.disabled = aguardando || !campo.value.trim();
-      novaBtn.disabled = aguardando;
     };
     const adicionar = (classe, conteudo, html = false) => {
       const div = document.createElement("div");
@@ -233,7 +230,6 @@
       const limpa = pergunta.trim();
       if (!limpa || aguardando || limpa.length > o.limite) return;
       inicio.hidden = true;
-      novaBtn.hidden = false;
       adicionar("eu", limpa);
       campo.value = "";
       aguardando = true;
@@ -272,13 +268,6 @@
 
     fab.addEventListener("click", abrir);
     $(".fechar").addEventListener("click", fechar);
-    novaBtn.addEventListener("click", () => {
-      lista.querySelectorAll(".msg").forEach((m) => m.remove());
-      inicio.hidden = false;
-      novaBtn.hidden = true;
-      sessao = crypto.randomUUID(); // o assistente começa sem histórico
-      campo.focus();
-    });
     raiz.querySelectorAll(".sugestao").forEach((b) => b.addEventListener("click", () => perguntar(b.textContent)));
     $("form").addEventListener("submit", (e) => {
       e.preventDefault();
