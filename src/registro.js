@@ -11,8 +11,8 @@ export function normalizar(texto) {
     .trim();
 }
 
-export async function registrar(pergunta) {
-  const linha = JSON.stringify({ data: new Date().toISOString(), pergunta });
+export async function registrar(pergunta, categoria) {
+  const linha = JSON.stringify({ data: new Date().toISOString(), categoria, pergunta });
   try {
     await mkdir(new URL(".", ARQUIVO_LOG), { recursive: true });
     await appendFile(ARQUIVO_LOG, linha + "\n");

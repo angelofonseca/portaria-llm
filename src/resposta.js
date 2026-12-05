@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { chamarLLM } from "./llm.js";
 import { registrar } from "./registro.js";
 import { buscar, indexar, montarTrechos, perguntaLegal } from "./busca.js";
+import { classificar, RESPOSTAS_FIXAS } from "./classificacao.js";
 
 // A LLM não conhece as regras do NOSSO sistema: colocamos a base no contexto.
 // Mandar a base inteira custava ~13 mil tokens por pergunta. Agora a busca
@@ -20,10 +21,7 @@ console.log(
   `[base] ${base.length} arquivos, ${indice.secoes.length} seções, ~${Math.round(totalBase / 3.5)} tokens no total (só os trechos da pergunta vão para a LLM)`
 );
 
-// `pergunta` é o texto da busca (pode incluir a pergunta anterior); `atual` decide
-// se a lei entra: só a pergunta de agora, para o seguimento não herdar o modo legal.
-export function montarSistema(pergunta, atual = pergunta) {
-  const legal = perguntaLegal(atual);
+export function montarSistema(pergunta, legal = perguntaLegal(pergunta)) {
   const trechos = montarTrechos(indice.secoes, buscar(indice, pergunta, { legal }), { legal });
   return `${instrucoes.texto.trim()}
 
@@ -76,9 +74,21 @@ export const totalSessoes = () => conversas.size;
 export async function responder(sessao, pergunta) {
   const historico = historicoDe(sessao);
 
-  // A pergunta anterior entra na busca para perguntas de seguimento ("e no feriado?").
   const anterior = historico.findLast((m) => m.role === "user")?.content ?? "";
-  const sistema = montarSistema(`${pergunta} ${anterior}`, pergunta);
+
+  const { categoria, precisaLei, origem } = await classificar(pergunta, anterior);
+  console.log(`[classificação] ${categoria}${precisaLei ? " + lei" : ""} (${origem})`);
+
+  // Saudação e fora do escopo têm resposta fixa: sem busca e sem a chamada grande.
+  // Não entram no histórico, para um "obrigado" não virar a "pergunta anterior" da busca.
+  const fixa = RESPOSTAS_FIXAS[categoria];
+  if (fixa) {
+    if (categoria === "fora_do_escopo" && !MODO_TESTE) registrar(pergunta, categoria);
+    return { resposta: fixa, semBase: false, categoria };
+  }
+
+  // O modo legal decide só pela pergunta de agora: o seguimento não herda a lei.
+  const sistema = montarSistema(`${pergunta} ${anterior}`, precisaLei || categoria === "legislacao");
   console.log(`[busca] ~${Math.round(sistema.length / 3.5)} tokens de sistema nesta pergunta`);
 
   historico.push({ role: "user", content: pergunta });
@@ -95,12 +105,12 @@ export async function responder(sessao, pergunta) {
   const { texto: resposta, semBase } = extrairSemBase(bruto);
   historico.push({ role: "assistant", content: resposta });
 
-  if (semBase && !MODO_TESTE) registrar(pergunta);
+  if (semBase && !MODO_TESTE) registrar(pergunta, categoria);
 
   // Conversa longa = mais tokens por pedido. Descartamos as trocas mais antigas.
   while (historico.length > MAX_MENSAGENS) {
     historico.splice(0, 2);
   }
 
-  return { resposta, semBase };
+  return { resposta, semBase, categoria };
 }

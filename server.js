@@ -58,8 +58,8 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     try {
-      const { resposta, semBase } = await responder(sessao, pergunta.trim());
-      return enviarJSON(res, 200, { resposta, semBase });
+      const { resposta, semBase, categoria } = await responder(sessao, pergunta.trim());
+      return enviarJSON(res, 200, { resposta, semBase, categoria });
     } catch (erro) {
       console.error(erro.message);
       return enviarJSON(res, 502, { erro: "Não consegui falar com a LLM agora. Tente de novo." });
